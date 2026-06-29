@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+moviepy
+requests
+openai
+jinja2
+python-dotenv
+apscheduler
+pillow
+python-multipart

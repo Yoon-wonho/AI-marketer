@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Marketing Automation & Scraper Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #060b16;
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0c152b 0%, #060b16 100%);
+            --card-bg: rgba(15, 23, 42, 0.45);
+            --card-border: rgba(0, 200, 255, 0.15);
+            --accent-cyan: #00c8ff;
+            --accent-purple: #9044ff;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffdd00;
+            --accent-red: #ff3366;
+            --text-color: #e2e8f0;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1350px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* --- Header Section --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 20px;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 28px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.2);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .pill-status {
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* --- Help / Guide Tooltip Banner --- */
+        .guide-banner {
+            background: rgba(0, 200, 255, 0.03);
+            border: 1px solid rgba(0, 200, 255, 0.15);
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #93c5fd;
+        }
+
+        .guide-icon {
+            font-size: 20px;
+            color: var(--accent-cyan);
+            flex-shrink: 0;
+        }
+
+        /* --- Grid Layout --- */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 440px 1fr;
+            gap: 30px;
+        }
+
+        .left-col, .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* --- Glassmorphic Panels --- */
+        .panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .panel:hover {
+            border-color: rgba(0, 200, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 200, 255, 0.05);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Registration Tabs --- */
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            text-shadow: 0 0 8px rgba(0, 200, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .clear-link {
+            text-transform: none;
+            color: var(--accent-red);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .clear-link:hover {
+            text-decoration: underline;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 200, 255, 0.25);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- Presets (Auto-fill buttons) --- */
+        .presets-container {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .preset-badge {
+            font-size: 11px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 6px;
+            color: #a5b4fc;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preset-badge:hover {
+            background: rgba(0, 200, 255, 0.08);
+            border-color: var(--accent-cyan);
+            color: white;
+        }
+
+        .preset-badge span.badge-type {
+            font-size: 9px;
+            padding: 1px 4px;
+            background: rgba(0, 200, 255, 0.15);
+            border-radius: 3px;
+            color: var(--accent-cyan);
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(144, 68, 255, 0.4);
+        }
+
+        .btn:disabled {
+            background: #2b3548;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+
+        /* --- Scanning Overlay inside Register Panel --- */
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 11, 22, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .scan-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .scanner-bar {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            position: absolute;
+            top: 0;
+            animation: scan 2s infinite ease-in-out;
+            box-shadow: 0 0 15px var(--accent-cyan);
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .loader-ring {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 200, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent-cyan);
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .scan-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* --- AI Extraction Preview Modal --- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--accent-purple);
+            border-radius: 20px;
+            width: 500px;
+            max-width: 90vw;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(144, 68, 255, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-backdrop.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            color: var(--accent-purple);
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 8px rgba(144, 68, 255, 0.4);
+            border-bottom: 1px solid rgba(144, 68, 255, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .extracted-field {
+            margin-bottom: 15px;
+        }
+
+        .field-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .field-val {
+            font-size: 14px;
+            color: white;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .keyword-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .keyword-pill {
+            font-size: 11px;
+            padding: 3px 8px;
+            background: rgba(144, 68, 255, 0.1);
+            border: 1px solid rgba(144, 68, 255, 0.3);
+            color: #d8b4fe;
+            border-radius: 4px;
+        }
+
+        /* --- Product Directory --- */
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 200, 255, 0.2);
+            transform: scale(1.01);
+        }
+
+        .product-card.active {
+            background: rgba(0, 200, 255, 0.06);
+            border-color: var(--accent-cyan);
+        }
+
+        .prod-info h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .prod-info p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .prod-badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- Pipeline Tracker --- */
+        .pipeline-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .pipeline-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+
+        .pipeline-card.active-stage {
+            border-color: var(--accent-purple);
+            background: rgba(144, 68, 255, 0.03);
+        }
+
+        .stage-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .stage-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .pipeline-card.completed-stage .stage-number {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .pipeline-card.active-stage .stage-number {
+            background: rgba(0, 200, 255, 0.1);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 200, 255, 0.3);
+        }
+
+        .stage-info {
+            flex: 1;
+        }
+
+        .stage-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        .stage-status {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            min-width: 90px;
+            text-align: center;
+        }
+
+        .status-waiting {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        .status-running {
+            background: rgba(0, 200, 255, 0.08);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(0, 200, 255, 0.2);
+        }
+
+        .status-completed {
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: var(--accent-green);
+        }
+
+        /* --- AI Output Details Display Panel --- */
+        .output-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            margin-top: 25px;
+            min-height: 120px;
+        }
+
+        .output-empty {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .output-box {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .output-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        /* A/B Copy Display style */
+        .ab-display-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .ab-variant-card {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 6px;
+            padding: 10px;
+            border-top: 2px solid var(--accent-cyan);
+        }
+
+        .ab-variant-card.variant-b {
+            border-top-color: var(--accent-purple);
+        }
+
+        .ab-label {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .ab-headline {
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .ab-sub {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        /* Video generation preview */
+        .video-preview-box {
+            height: 120px;
+            background: linear-gradient(45deg, #1e1b4b, #311042);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .video-glow {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            filter: blur(20px);
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0.6; }
+        }
+
+        .video-title-overlay {
+            z-index: 1;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            animation: float 2s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Live campaign charts simulator style */
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .metric-card {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.02);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .metric-card h5 {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .metric-card p {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .metric-blue { color: var(--accent-cyan); }
+        .metric-green { color: var(--accent-green); }
+        .metric-purple { color: var(--accent-purple); }
+
+        /* --- Live Log Console --- */
+        .console-panel {
+            background: #020612;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            min-height: 120px;
+            max-height: 160px;
+            overflow-y: auto;
+            color: #a5b4fc;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .console-line {
+            margin-bottom: 6px;
+            display: flex;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .console-ts {
+            color: var(--accent-cyan);
+            flex-shrink: 0;
+        }
+
+        .console-sys {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .console-text {
+            color: #f1f5f9;
+        }
+
+        .console-success {
+            color: var(--accent-green);
+        }
+
+        /* Scrollbars customization */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 900px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+        <h1 class="brand-title">AETHERIS NEURAL PIPELINE</h1>
+        <div class="header-controls" style="display: flex; gap: 10px; align-items: center;">
+            <button onclick="shareToKakao()" style="background: #fee500; color: #191919; border: none; border-radius: 4px; padding: 6px 12px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 3.185-9 7.11 0 2.507 1.642 4.718 4.122 5.922l-.828 3.037c-.11.403.344.72.686.492l3.606-2.399c.466.065.94.108 1.414.108 4.97 0 9-3.185 9-7.11S16.97 3 12 3z"/></svg>
+                카카오톡 공유
+            </button>
+            <div class="pill-status">
+                <span class="status-dot"></span>
+                <span>OLLAMA ENGINE LIVE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Usability Guide banner -->
+    <div class="guide-banner">
+        <span class="guide-icon">💡</span>
+        <div>
+            <strong>빠른 가이드</strong>: 왼쪽에서 <strong>[테스트 자동 입력 프리셋]</strong> 배지를 클릭하고, <strong>[AI 데이터 분석 및 추출 시작]</strong>을 누르면 상품 정보 스크래핑을 시뮬레이션할 수 있습니다. 등록된 제품을 선택한 뒤 <strong>[AI 마케팅 자동화 파이프라인 시뮬레이션 시작]</strong> 버튼을 누르시면 단계별 상세 AI 생성 결과를 하단에서 실시간으로 확인할 수 있습니다.
+        </div>
+    </div>
+
+    <div class="layout-grid">
+        <!-- Left Column: Registration Tab Panel & Directory -->
+        <div class="left-col">
+            <!-- Product Smart Registration Panel -->
+            <div class="panel" id="registerPanel">
+                <!-- Laser Scanning line effect -->
+                <div class="scan-overlay" id="scanOverlay">
+                    <div class="scanner-bar"></div>
+                    <div class="loader-ring"></div>
+                    <span class="scan-text">ANALYZING PAGE CONTENT...</span>
+                </div>
+
+                <h3 class="panel-title">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        제품 신규 분석 등록
+                    </span>
+                </h3>
+
+                <!-- Tab Headers -->
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab(this, 'url-tab')">URL 분석 등록</button>
+                    <button class="tab-btn" onclick="switchTab(this, 'text-tab')">상세설명 본문 등록</button>
+                </div>
+
+                <!-- Tab 1: URL input -->
+                <div class="tab-content active" id="url-tab">
+                    <div class="form-group">
+                        <label for="productUrl">
+                            쇼핑몰 상품 페이지 URL
+                            <span class="clear-link" onclick="clearInput('productUrl')">초기화</span>
+                        </label>
+                        <input type="text" id="productUrl" placeholder="https://smartstore.naver.com/products/...">
+                        
+                        <div style="margin-top: 15px;">
+                            <label>테스트 URL 자동입력 프리셋</label>
+                            <div class="presets-container">
+                                <div class="preset-badge" onclick="fillPresetUrl('naver')">
+                                    <span>에테리스 양자 버즈 프로 (이어폰)</span>
+                                    <span class="badge-type">네이버쇼핑</span>
+                                </div>
+                                <div class="preset-badge" onclick="fillPresetUrl('coupang')">
+                                    <span>에테리스 항중력 트랙 스니커즈</span>
+                                    <span class="badge-type">쿠팡</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Textarea input -->
+                <div class="tab-content" id="text-tab">
+                    <div class="form-group">
+                        <label for="detailText">
+                            제품 상세설명 본문 복사/붙여넣기
+                            <span class="clear-link" onclick="clearInput('detailText')">초기화</span>
+                        </label>
+                        <textarea id="detailText" rows="5" placeholder="상세페이지의 상품 설명 텍스트를 복사해서 붙여넣으세요..."></textarea>
+                        
+                        <div style="margin-top: 15px;">
+                            <label>테스트 상세글 자동입력 프리셋</label>
+                            <div class="presets-container">
+                                <div class="preset-badge" onclick="fillPresetText()">
+                                    <span>Aetheris 골드 스펙트럼 헤드폰 상세글</span>
+                                    <span class="badge-type">텍스트</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Field: Gmail Recipient -->
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="reportGmail">
+                        보고서를 받을 Gmail 입력 (선택)
+                        <span class="clear-link" onclick="clearInput('reportGmail')">초기화</span>
+                    </label>
+                    <input type="text" id="reportGmail" placeholder="보고서를 받을 gmail을 입력해주십시오(선택)">
+                </div>
+
+                <button class="btn" id="analyzeBtn" onclick="runAIProductAnalysis()" style="margin-top: 20px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    AI 데이터 분석 및 추출 시작
+                </button>
+            </div>
+
+            <!-- Product Directory Panel -->
+            <div class="panel">
+                <h3 class="panel-title">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        제품 디렉토리
+                    </span>
+                </h3>
+                <div class="product-list" id="productList">
+                    <!-- Loaded dynamically on load -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Marketing Pipeline & Simulator -->
+        <div class="right-col">
+            <!-- Pipeline Tracker Panel -->
+            <div class="panel" style="flex: 1;">
+                <h3 class="panel-title">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        마케팅 자동화 파이프라인 현황
+                    </span>
+                    <button class="clear-link" onclick="resetPipelineStages()" style="background:transparent; border:none; font-family:inherit; font-size:12px;">현황 초기화</button>
+                </h3>
+                
+                <div class="pipeline-container">
+                    <!-- Stage 1 -->
+                    <div class="pipeline-card" id="stage-1">
+                        <div class="stage-meta">
+                            <div class="stage-number">01</div>
+                            <div class="stage-info">
+                                <div class="stage-title">제품 정보 동기화 및 DB화</div>
+                                <div class="progress-track"><div class="progress-fill" id="fill-1"></div></div>
+                            </div>
+                        </div>
+                        <span class="stage-status status-waiting" id="status-1">대기 중</span>
+                    </div>
+
+                    <!-- Stage 2 -->
+                    <div class="pipeline-card" id="stage-2">
+                        <div class="stage-meta">
+                            <div class="stage-number">02</div>
+                            <div class="stage-info">
+                                <div class="stage-title">타겟 페르소나 및 세그먼트 분석 (Ollama)</div>
+                                <div class="progress-track"><div class="progress-fill" id="fill-2"></div></div>
+                            </div>
+                        </div>
+                        <span class="stage-status status-waiting" id="status-2">대기 중</span>
+                    </div>
+
+                    <!-- Stage 3 -->
+                    <div class="pipeline-card" id="stage-3">
+                        <div class="stage-meta">
+                            <div class="stage-number">03</div>
+                            <div class="stage-info">
+                                <div class="stage-title">A/B 테스팅 개인화 마케팅 카피 생성 (Ollama)</div>
+                                <div class="progress-track"><div class="progress-fill" id="fill-3"></div></div>
+                            </div>
+                        </div>
+                        <span class="stage-status status-waiting" id="status-3">대기 중</span>
+                    </div>
+
+                    <!-- Stage 4 -->
+                    <div class="pipeline-card" id="stage-4">
+                        <div class="stage-meta">
+                            <div class="stage-number">04</div>
+                            <div class="stage-info">
+                                <div class="stage-title">광고 성과 극대화를 위한 동적 숏폼 비디오 생성</div>
+                                <div class="progress-track"><div class="progress-fill" id="fill-4"></div></div>
+                            </div>
+                        </div>
+                        <span class="stage-status status-waiting" id="status-4">대기 중</span>
+                    </div>
+
+                    <!-- Stage 5 -->
+                    <div class="pipeline-card" id="stage-5">
+                        <div class="stage-meta">
+                            <div class="stage-number">05</div>
+                            <div class="stage-info">
+                                <div class="stage-title">페이스북, 인스타그램 배포 및 토큰/비용 최적화</div>
+                                <div class="progress-track"><div class="progress-fill" id="fill-5"></div></div>
+                            </div>
+                        </div>
+                        <span class="stage-status status-waiting" id="status-5">대기 중</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn" id="simulateBtn" onclick="startPipelineSimulation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        AI 마케팅 자동화 파이프라인 시뮬레이션 시작
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-time AI output Details Visualizer Panel -->
+            <div class="panel">
+                <h3 class="panel-title">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/><line x1="9" y1="5" x2="9" y2="5"/></svg>
+                        AI 마케팅 파이프라인 실시간 생성 데이터
+                    </span>
+                </h3>
+                
+                <div class="output-panel" id="outputPanel">
+                    <div class="output-empty" id="outputEmptyMsg">
+                        시뮬레이션이 활성화되면 각 파이프라인 단계별로 추출 및 분석/생성된 마케팅 데이터가 여기에 노출됩니다.
+                    </div>
+                    <div class="output-grid" id="outputGrid" style="display: none;">
+                        <!-- Dynamically filled during simulation -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Console Log -->
+            <div class="panel">
+                <h3 class="panel-title">
+                    <span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        Aetheris System Log Console
+                    </span>
+                </h3>
+                <div class="console-panel" id="consoleLog">
+                    <div class="console-line">
+                        <span class="console-ts">[21:00:00]</span>
+                        <span class="console-sys">[SYS]</span>
+                        <span class="console-text">Aetheris Neural Core v2.1 대기 중. 제품을 등록하거나 마케팅 시뮬레이션을 시작하십시오.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Extraction Preview Modal Dialog -->
+<div class="modal-backdrop" id="previewModal">
+    <div class="modal-card">
+        <div class="modal-header">🔍 AI 제품 데이터 추출 결과 (Ollama)</div>
+        
+        <div class="extracted-field">
+            <div class="field-name">추출된 상품명 (Title)</div>
+            <div class="field-val" id="extName">Aetheris 골드 스펙트럼</div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">추출된 카테고리 (Category)</div>
+            <div class="field-val" id="extCategory">전자기기</div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">추출된 판매 가격 (Price)</div>
+            <div class="field-val" id="extPrice">189,000원</div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">제품 대표 이미지</div>
+            <div style="margin-top: 10px; text-align: center; background: rgba(255,255,255,0.02); border: 2px dashed rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                <div id="extImageWrapper" style="margin-bottom: 10px;">
+                    <img id="extImage" src="" alt="제품 이미지" style="max-width: 100%; max-height: 150px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; display: none;">
+                    <div id="extImagePlaceholder" style="padding: 20px; color: rgba(255,255,255,0.4); font-size: 13px;">
+                        🖼️ 등록된 제품 대표 이미지가 없습니다
+                    </div>
+                </div>
+                <div style="position: relative; display: inline-block;">
+                    <label for="imageUploadInput" class="btn" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); font-size: 12px; padding: 6px 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin: 0;">
+                        📁 이미지 업로드 (JPG, PNG, WEBP)
+                    </label>
+                    <input type="file" id="imageUploadInput" accept="image/*" style="position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;" onchange="handleImageUpload(this)">
+                </div>
+            </div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">추출된 제품 핵심 요약 (Description)</div>
+            <div class="field-val" id="extDesc">양자 음향 공학 기반의 프리미엄 금도금 오디오 드라이버 헤드폰</div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">추출된 마케팅 키워드 (Keywords)</div>
+            <div class="keyword-pills" id="extKeywords">
+                <span class="keyword-pill">프리미엄</span>
+                <span class="keyword-pill">양자음향</span>
+                <span class="keyword-pill">금도금</span>
+            </div>
+        </div>
+        <div class="extracted-field">
+            <div class="field-name">추가하고 싶은 마케팅 설정 (선택)</div>
+            <textarea id="extCustomRules" placeholder="예: 광고는 계속 올리되 기온이 20'c를 넘으면 광고를 올리는 텀을 5분에 1번 꼴로 만들어줘" style="width: 100%; min-height: 80px; padding: 10px; border-radius: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); color: white; font-size: 13px; font-family: inherit; resize: vertical; margin-top: 10px; box-sizing: border-box;"></textarea>
+        </div>
+        
+        <button class="btn" style="margin-top: 25px; background: var(--accent-green); color: #020612;" onclick="confirmAndRegisterProduct()">
+            확인 및 마케팅 등록 완료
+        </button>
+    </div>
+</div>
+
+<script>
+    // Tab switching
+    let activeTabId = 'url-tab';
+    function switchTab(btn, tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+        activeTabId = tabId;
+    }
+
+    // Clear input utility
+    function clearInput(id) {
+        document.getElementById(id).value = '';
+        addLog(`입력창이 초기화되었습니다.`);
+    }
+
+    // Presets configuration
+    const PRESETS = {
+        naverUrl: "https://smartstore.naver.com/aetheris/products/5672901-quantum-buds-pro",
+        coupangUrl: "https://www.coupang.com/vp/products/28901237-antigravity-sneakers",
+        text: `[신상품 출시] Aetheris 골드 스펙트럼 레퍼런스 헤드폰
+오랫동안 기다려온 오디오 애호가를 위한 에테리스 골드 스펙트럼 헤드폰이 드디어 정식 판매를 시작합니다. 본 제품은 양자 음향 보존 챔버와 순도 99.9% 24K 금도금 돔 드라이버를 탑재하여 소리의 찌그러짐을 극단적으로 억제합니다.
+카테고리: 전자기기/오디오
+소비자가: 189000원
+이 헤드폰은 다차원 공간감을 극대화한 레퍼런스 사운드를 제공하여 실시간 가상 음악 홀에 온 듯한 감동을 선사합니다.`
+    };
+
+    function fillPresetUrl(type) {
+        document.getElementById('productUrl').value = type === 'naver' ? PRESETS.naverUrl : PRESETS.coupangUrl;
+        addLog(`[프리셋] ${type.toUpperCase()} 예시 URL 주소가 자동 입력되었습니다.`);
+    }
+
+    function fillPresetText() {
+        document.getElementById('detailText').value = PRESETS.text;
+        addLog(`[프리셋] 상품 상세 정보 본문 텍스트가 자동 입력되었습니다.`);
+    }
+
+    // System log helper
+    function addLog(text, isSuccess = false) {
+        const consoleLog = document.getElementById('consoleLog');
+        const now = new Date();
+        const timeStr = `[${now.toTimeString().split(' ')[0]}]`;
+        const line = document.createElement('div');
+        line.className = 'console-line';
+        line.innerHTML = `
+            <span class="console-ts">${timeStr}</span>
+            <span class="console-sys">[SYS]</span>
+            <span class="console-text ${isSuccess ? 'console-success' : ''}">${text}</span>
+        `;
+        consoleLog.appendChild(line);
+        consoleLog.scrollTop = consoleLog.scrollHeight;
+    }
+
+    // 카카오톡으로 전체 대시보드 링크 공유
+    function shareToKakao() {
+        const shareUrl = window.location.origin;
+        const text = encodeURIComponent("★ 마케팅 AI 자동 수익화 대시보드 ★\n이 대시보드 링크를 통해 AI 자동 광고 엔진 상태를 모니터링하세요:\n" + shareUrl);
+        const kakaoUrl = `https://sharer.kakao.com/talk/friends/picker/link?url=${encodeURIComponent(shareUrl)}&text=${text}`;
+        window.open(kakaoUrl, 'kakao_share', 'width=450,height=600');
+        addLog("[카카오톡] 대시보드 공유 링크를 카카오톡 전송 창으로 열었습니다.");
+    }
+
+    // 카카오톡으로 개별 상품 마케팅 랜딩페이지 링크 공유
+    function shareLandingToKakao(event, productId, productName) {
+        if(event) event.stopPropagation(); // 카드 자체 클릭 이벤트로 빠지는 것 방지
+        const landingUrl = `${window.location.origin}/landing/${productId}?segment=general`;
+        const text = encodeURIComponent(`[${productName}] AI 마케팅 랜딩페이지가 개설되었습니다!\n상세 혜택과 정보를 확인해보세요:\n${landingUrl}`);
+        const kakaoUrl = `https://sharer.kakao.com/talk/friends/picker/link?url=${encodeURIComponent(landingUrl)}&text=${text}`;
+        window.open(kakaoUrl, 'kakao_share', 'width=450,height=600');
+        addLog(`[카카오톡] '${productName}' 상품의 랜딩페이지 공유 링크를 카카오톡 전송 창으로 열었습니다.`);
+    }
+
+    // API 호출: 등록된 모든 제품 로딩
+    async function loadProducts() {
+        try {
+            const res = await fetch('/api/products');
+            const data = await res.json();
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+            
+            data.products.forEach((prod, index) => {
+                const card = document.createElement('div');
+                card.className = `product-card ${index === 0 ? 'active' : ''}`;
+                card.setAttribute('onclick', `selectProduct(this, '${prod.product_id}')`);
+                card.innerHTML = `
+                    <div class="prod-info">
+                        <h4 class="prod-name">${prod.name}</h4>
+                        <p class="prod-desc">${prod.description.substring(0, 30)}${prod.description.length > 30 ? '...' : ''}</p>
+                        <div style="margin-top: 8px;">
+                            <button onclick="shareLandingToKakao(event, '${prod.product_id}', '${prod.name}')" style="background: #fee500; color: #191919; border: none; border-radius: 4px; padding: 4px 8px; font-size: 10px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 3.185-9 7.11 0 2.507 1.642 4.718 4.122 5.922l-.828 3.037c-.11.403.344.72.686.492l3.606-2.399c.466.065.94.108 1.414.108 4.97 0 9-3.185 9-7.11S16.97 3 12 3z"/></svg>
+                                카톡 공유
+                            </button>
+                        </div>
+                    </div>
+                    <span class="prod-badge">${prod.product_id}</span>
+                `;
+                productList.appendChild(card);
+                
+                if (index === 0) {
+                    activeProductCode = prod.product_id;
+                    resetPipelineStages();
+                }
+            });
+        } catch (e) {
+            addLog(`[에러] 제품 리스트 로드 실패: ${e}`);
+        }
+    }
+
+    // SSE 구독 및 실시간 파이프라인 로그 출력 연동
+    function initSSE() {
+        const sse = new EventSource('/stream/events');
+        sse.onmessage = (e) => {
+            try {
+                const msg = JSON.parse(e.data);
+                
+                if (msg.type === 'pipeline_update') {
+                    const payload = msg.data;
+                    if (payload.product_id === activeProductCode) {
+                        updatePipelineUI(payload);
+                    }
+                } else if (msg.type === 'tracking') {
+                    const trackingData = msg.data;
+                    if (trackingData.product_id === activeProductCode) {
+                        addLog(`[EVENT] ${trackingData.event_type.toUpperCase()} 감지 (세그먼트: ${trackingData.segment})`);
+                    }
+                }
+            } catch(err) {
+                // Heartbeat 또는 기타 메시지 무시
+            }
+        };
+        
+        sse.onerror = () => {
+            console.log("SSE Reconnecting...");
+        };
+    }
+
+    // 실시간 파이프라인 UI 업데이트 핸들러
+    function updatePipelineUI(data) {
+        const stageId = data.stage;
+        const status = data.status;
+        const logText = data.log;
+        
+        const card = document.getElementById(`stage-${stageId}`);
+        const fill = document.getElementById(`fill-${stageId}`);
+        const statusPill = document.getElementById(`status-${stageId}`);
+        
+        if (!card) return;
+        
+        if (status === 'running') {
+            card.className = "pipeline-card active-stage";
+            statusPill.className = "stage-status status-running";
+            statusPill.textContent = "진행 중";
+            fill.style.width = "40%";
+            addLog(logText);
+        } else if (status === 'completed') {
+            card.className = "pipeline-card completed-stage";
+            statusPill.className = "stage-status status-completed";
+            statusPill.textContent = "완료";
+            fill.style.width = "100%";
+            addLog(logText, true);
+            
+            // 실시간 생성 데이터 상세 패널 출력 연동
+            renderStageOutput(stageId, data.data);
+        } else if (status === 'failed') {
+            card.className = "pipeline-card";
+            statusPill.className = "stage-status status-waiting";
+            statusPill.textContent = "실패";
+            fill.style.width = "0%";
+            addLog(logText);
+        }
+    }
+
+    // 각 단계 완료 시 상세 데이터 생성
+    function renderStageOutput(stageId, outputData) {
+        document.getElementById('outputEmptyMsg').style.display = 'none';
+        const grid = document.getElementById('outputGrid');
+        grid.style.display = 'grid';
+        
+        const boxId = `output-stage-box-${stageId}`;
+        let existingBox = document.getElementById(boxId);
+        if (existingBox) existingBox.remove();
+        
+        const box = document.createElement('div');
+        box.id = boxId;
+        box.className = 'output-box';
+        
+        const activeCard = document.querySelector('.product-card.active');
+        const activeName = activeCard ? activeCard.querySelector('.prod-name').textContent : "제품";
+
+        if (stageId === 2 && outputData) {
+            box.innerHTML = `
+                <div class="output-title">Stage 2: 타겟 오디언스 분석 완료 (Ollama)</div>
+                <div style="font-size: 13px; line-height: 1.5;">
+                    <span style="color: var(--accent-cyan); font-weight: 700;">추천 세그먼트</span>: <strong>${outputData.recommended_segment}</strong><br>
+                    <span style="color: var(--accent-purple); font-weight: 700;">개인화 훅</span>: "${outputData.personalized_hook}"<br>
+                    <span style="color: var(--accent-green); font-weight: 700;">세그먼트 타겟팅 이유</span>: ${outputData.reason}
+                </div>
+            `;
+        } else if (stageId === 3 && outputData) {
+            box.innerHTML = `
+                <div class="output-title">Stage 3: Ollama 생성 A/B 카피 대조군</div>
+                <div class="ab-display-grid">
+                    <div class="ab-variant-card">
+                        <div class="ab-label">Variant A (${outputData.segment_a})</div>
+                        <div class="ab-headline">"${outputData.variant_a_copy?.headline || ''}"</div>
+                        <div class="ab-sub">${outputData.variant_a_copy?.subheadline || ''}</div>
+                        <span style="font-size:9px; color:var(--accent-cyan); font-weight:bold; margin-top:5px; display:block;">CTA: ${outputData.variant_a_copy?.cta_text || ''}</span>
+                    </div>
+                    <div class="ab-variant-card variant-b">
+                        <div class="ab-label">Variant B (${outputData.segment_b})</div>
+                        <div class="ab-headline">"${outputData.variant_b_copy?.headline || ''}"</div>
+                        <div class="ab-sub">${outputData.variant_b_copy?.subheadline || ''}</div>
+                        <span style="font-size:9px; color:var(--accent-purple); font-weight:bold; margin-top:5px; display:block;">CTA: ${outputData.variant_b_copy?.cta_text || ''}</span>
+                    </div>
+                </div>
+            `;
+        } else if (stageId === 4 && outputData) {
+            box.innerHTML = `
+                <div class="output-title">Stage 4: 실제 렌더링 제작 광고 비디오 (Pillow & MoviePy)</div>
+                <div class="video-preview-box">
+                    <div class="video-glow"></div>
+                    <div class="video-title-overlay">▶ AD VIDEO: ${activeName}</div>
+                    <span style="font-size: 9px; color: var(--accent-green); z-index:1; margin-top:10px; font-weight:bold;">[비디오 출력 경로: ${outputData.output_path}]</span>
+                </div>
+            `;
+        } else if (stageId === 5 && outputData) {
+            box.innerHTML = `
+                <div class="output-title">Stage 5: 소셜 미디어 배포 성과지표</div>
+                <div class="metric-row">
+                    <div class="metric-card">
+                        <h5>광고 소진비</h5>
+                        <p class="metric-blue">₩0 (Sandbox)</p>
+                    </div>
+                    <div class="metric-card">
+                        <h5>페이스북 상태</h5>
+                        <p>${outputData.results?.facebook?.status || 'mock'}</p>
+                    </div>
+                    <div class="metric-card">
+                        <h5>인스타그램 상태</h5>
+                        <p class="metric-purple">${outputData.results?.instagram?.status || 'mock'}</p>
+                    </div>
+                    <div class="metric-card">
+                        <h5>메일침프 상태</h5>
+                        <p class="metric-green">${outputData.results?.mailchimp?.status || 'mock'}</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        grid.appendChild(box);
+    }
+
+    // Run Real AI Scraping & Ollama Extraction
+    let tempExtractedProduct = null;
+    async function runAIProductAnalysis() {
+        if(isSimulating) return;
+        
+        let payload = { mode: activeTabId === 'url-tab' ? 'url' : 'text' };
+        
+        if(activeTabId === 'url-tab') {
+            payload.url = document.getElementById('productUrl').value.trim();
+            if(!payload.url) { alert("쇼핑몰 상품 페이지 URL을 입력하거나 프리셋을 선택하세요."); return; }
+        } else {
+            payload.text = document.getElementById('detailText').value.trim();
+            if(!payload.text) { alert("제품 상세설명 본문 텍스트를 입력하거나 프리셋을 선택하세요."); return; }
+        }
+
+        const scanOverlay = document.getElementById('scanOverlay');
+        scanOverlay.classList.add('active');
+        addLog(`[AI 스크래퍼] 데이터를 백엔드 분석 엔진에 전송 중...`);
+        
+        try {
+            const res = await fetch('/api/scrape', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            if (data.error) {
+                alert(`추출 실패: ${data.error}`);
+                scanOverlay.classList.remove('active');
+                return;
+            }
+            
+            tempExtractedProduct = data;
+            showPreviewModal(data.name, data.category, data.price, data.description, data.keywords, data.image_url);
+        } catch (e) {
+            addLog(`[에러] AI 데이터 추출 전송 중 에러 발생: ${e}`);
+            scanOverlay.classList.remove('active');
+        }
+    }
+
+    // Show extracted preview dialog
+    function showPreviewModal(name, category, price, desc, keywords, imageUrl) {
+        document.getElementById('extName').textContent = name;
+        document.getElementById('extCategory').textContent = category;
+        document.getElementById('extPrice').textContent = price.toLocaleString() + '원';
+        document.getElementById('extDesc').textContent = desc;
+        document.getElementById('extCustomRules').value = '';
+        
+        const extImage = document.getElementById('extImage');
+        const extImagePlaceholder = document.getElementById('extImagePlaceholder');
+        
+        if (imageUrl) {
+            extImage.src = imageUrl;
+            extImage.style.display = 'inline-block';
+            if (extImagePlaceholder) extImagePlaceholder.style.display = 'none';
+        } else {
+            extImage.src = '';
+            extImage.style.display = 'none';
+            if (extImagePlaceholder) extImagePlaceholder.style.display = 'block';
+        }
+        
+        const pillsContainer = document.getElementById('extKeywords');
+        pillsContainer.innerHTML = '';
+        keywords.forEach(kw => {
+            const pill = document.createElement('span');
+            pill.className = 'keyword-pill';
+            pill.textContent = kw;
+            pillsContainer.appendChild(pill);
+        });
+
+        setTimeout(() => {
+            document.getElementById('scanOverlay').classList.remove('active');
+            document.getElementById('previewModal').classList.add('active');
+            addLog(`[파싱 성공] 백엔드 Ollama가 메타데이터 추출을 완료하였습니다.`);
+        }, 500);
+    }
+
+    // Handle asynchronous image upload via API
+    async function handleImageUpload(input) {
+        if (!input.files || input.files.length === 0) return;
+        const file = input.files[0];
+        
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        addLog(`[업로드] 이미지 파일 업로드 중: ${file.name}`);
+        
+        try {
+            const res = await fetch("/api/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                addLog(`[성공] 이미지 업로드가 완료되었습니다: ${data.image_url}`, true);
+                
+                const extImage = document.getElementById('extImage');
+                const extImagePlaceholder = document.getElementById('extImagePlaceholder');
+                
+                extImage.src = data.image_url;
+                extImage.style.display = 'inline-block';
+                if (extImagePlaceholder) extImagePlaceholder.style.display = 'none';
+                
+                // Update temporary product metadata
+                if (!tempExtractedProduct) {
+                    tempExtractedProduct = {
+                        name: document.getElementById('extName').textContent || "새로운 제품",
+                        category: document.getElementById('extCategory').textContent || "기타",
+                        price: parseInt(document.getElementById('extPrice').textContent.replace(/[^0-9]/g, '')) || 0,
+                        description: document.getElementById('extDesc').textContent || "",
+                        keywords: Array.from(document.querySelectorAll('#extKeywords .keyword-pill')).map(p => p.textContent)
+                    };
+                }
+                tempExtractedProduct.image_url = data.image_url;
+            } else {
+                alert(`업로드 실패: ${data.error || "알 수 없는 오류"}`);
+            }
+        } catch (e) {
+            addLog(`[에러] 이미지 업로드 중 오류 발생: ${e}`);
+            alert(`업로드 에러: ${e}`);
+        }
+    }
+
+    // Confirm and start campaign pipeline & reports
+    async function confirmAndRegisterProduct() {
+        document.getElementById('previewModal').classList.remove('active');
+        if(!tempExtractedProduct) return;
+
+        const gmailAddr = document.getElementById('reportGmail').value.trim();
+        addLog(`[등록] 제품 저장 및 마케팅 캠페인 등록 요청 중...`);
+
+        try {
+            const res = await fetch('/api/campaign/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: tempExtractedProduct.name,
+                    category: tempExtractedProduct.category,
+                    price: tempExtractedProduct.price,
+                    description: tempExtractedProduct.description,
+                    keywords: tempExtractedProduct.keywords,
+                    gmail: gmailAddr || null,
+                    image_url: tempExtractedProduct.image_url || null,
+                    custom_rules: document.getElementById('extCustomRules').value.trim() || null,
+                    original_url: tempExtractedProduct.original_url || null
+                })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                addLog(`[성공] 새 제품 캠페인이 성공적으로 백엔드 DB 및 스케줄러에 등록되었습니다.`, true);
+                if (gmailAddr) {
+                    addLog(`[Gmail 등록] ${gmailAddr}로 24시간마다 성과 보고서가 자동 발송됩니다.`);
+                }
+                
+                // Reset inputs
+                document.getElementById('productUrl').value = '';
+                document.getElementById('detailText').value = '';
+                
+                // Reload product listings
+                await loadProducts();
+            } else {
+                alert(`캠페인 시작 실패: ${data.message}`);
+            }
+        } catch (e) {
+            addLog(`[에러] 백엔드 연동 등록 중 장애 발생: ${e}`);
+        }
+    }
+
+    // Dynamic product selection
+    let activeProductCode = "";
+    function selectProduct(cardElement, prodCode) {
+        if(isSimulating) return; 
+        
+        document.querySelectorAll('.product-card').forEach(card => card.classList.remove('active'));
+        cardElement.classList.add('active');
+        activeProductCode = prodCode;
+        
+        const prodName = cardElement.querySelector('.prod-name').textContent;
+        addLog(`제품 선택 완료: ${prodName} (${prodCode})`);
+        
+        // Reset pipeline steps visual status
+        resetPipelineStages();
+    }
+
+    // Reset pipeline UI and output details to defaults
+    function resetPipelineStages() {
+        if(isSimulating) return;
+        
+        for(let i=1; i<=5; i++) {
+            const card = document.getElementById(`stage-${i}`);
+            const fill = document.getElementById(`fill-${i}`);
+            const status = document.getElementById(`status-${i}`);
+            
+            card.className = "pipeline-card";
+            fill.style.width = "0%";
+            status.className = "stage-status status-waiting";
+            status.textContent = "대기 중";
+        }
+        
+        // Reset output details panel
+        document.getElementById('outputGrid').style.display = 'none';
+        document.getElementById('outputGrid').innerHTML = '';
+        document.getElementById('outputEmptyMsg').style.display = 'block';
+        
+        document.getElementById('simulateBtn').disabled = false;
+        addLog(`파이프라인 현황 및 생성 데이터가 초기화되었습니다.`);
+    }
+
+    // Pipeline Simulation Trigger (Also starts the backend pipeline)
+    let isSimulating = false;
+    async function startPipelineSimulation() {
+        if(isSimulating || !activeProductCode) return;
+        isSimulating = true;
+        
+        const simulateBtn = document.getElementById('simulateBtn');
+        simulateBtn.disabled = true;
+        
+        const activeCard = document.querySelector('.product-card.active');
+        const activeName = activeCard ? activeCard.querySelector('.prod-name').textContent : "제품";
+        
+        addLog(`[백엔드 시작] 대상 제품 마케팅 파이프라인 구동: ${activeName} (${activeProductCode})`);
+        
+        // Prepare Output display grid
+        document.getElementById('outputEmptyMsg').style.display = 'none';
+        const grid = document.getElementById('outputGrid');
+        grid.style.display = 'grid';
+        grid.innerHTML = ''; 
+
+        // 1단계 활성화
+        const stage1 = document.getElementById('stage-1');
+        const fill1 = document.getElementById('fill-1');
+        const status1 = document.getElementById('status-1');
+        stage1.className = "pipeline-card active-stage";
+        status1.className = "stage-status status-running";
+        status1.textContent = "진행 중";
+        fill1.style.width = "50%";
+
+        const gmailAddr = document.getElementById('reportGmail').value.trim();
+
+        try {
+            // Trigger the campaign pipeline directly
+            const res = await fetch('/api/campaign/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: activeName,
+                    category: "전자기기",
+                    price: 99000,
+                    description: activeCard.querySelector('.prod-desc').textContent,
+                    keywords: ["AI추출"],
+                    gmail: gmailAddr || null
+                })
+            });
+            const data = await res.json();
+            
+            // SSE pipeline_update events will handle updating the UI dynamically!
+            // We set a safety timeout to unlock the simulate button
+            setTimeout(() => {
+                isSimulating = false;
+                simulateBtn.disabled = false;
+            }, 12000);
+        } catch (e) {
+            addLog(`[에러] 파이프라인 기동 실패: ${e}`);
+            isSimulating = false;
+            simulateBtn.disabled = false;
+        }
+    }
+
+    // Initialize App on window load
+    window.onload = async () => {
+        await loadProducts();
+        initSSE();
+    };
+</script>
+</body>
+</html>

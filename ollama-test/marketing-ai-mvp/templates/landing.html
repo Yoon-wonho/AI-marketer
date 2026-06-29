@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product_name }} - 특별 혜택</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff3b6b;
+            --accent-dark: #c0003c;
+            --bg: #0a0a0f;
+            --text: #f0f0f0;
+            --muted: #888;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 24px 60px;
+            background: radial-gradient(ellipse at top, rgba(255,59,107,0.12) 0%, transparent 70%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,59,107,0.06) 0%, transparent 70%);
+            top: -200px; left: 50%;
+            transform: translateX(-50%);
+            animation: pulseHero 6s ease-in-out infinite;
+        }
+        .segment-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px solid rgba(255,59,107,0.4);
+            background: rgba(255,59,107,0.08);
+            border-radius: 20px;
+            font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 30px;
+        }
+        .product-name {
+            font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 20px;
+        }
+        .headline {
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 900; line-height: 1.1; letter-spacing: -1px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #ff3b6b 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subheadline {
+            font-size: clamp(16px, 2vw, 22px);
+            color: rgba(240,240,240,0.7); font-weight: 300;
+            max-width: 600px; line-height: 1.6; margin-bottom: 40px;
+        }
+        .body-copy {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 24px 30px;
+            max-width: 560px; font-size: 15px; line-height: 1.8;
+            color: rgba(240,240,240,0.75); margin-bottom: 50px;
+        }
+        .cta-button {
+            display: inline-block; padding: 18px 56px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white; font-size: 18px; font-weight: 700; letter-spacing: 1px;
+            border-radius: 50px; text-decoration: none; border: none; cursor: pointer;
+            box-shadow: 0 8px 32px rgba(255,59,107,0.4);
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative; z-index: 1;
+        }
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 14px 40px rgba(255,59,107,0.55);
+        }
+        .tracking-badge {
+            margin-top: 20px;
+            font-size: 11px; color: rgba(255,255,255,0.2);
+            letter-spacing: 1px;
+        }
+        .trust-bar {
+            display: flex; justify-content: center; gap: 40px;
+            padding: 30px 24px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+        }
+        .trust-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .trust-number { font-size: 28px; font-weight: 900; color: var(--accent); }
+        .trust-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+        .landing-footer {
+            text-align: center; padding: 16px;
+            font-size: 11px; color: rgba(255,255,255,0.15);
+        }
+        @keyframes pulseHero {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.6; }
+            50% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1); opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <span class="segment-badge">{{ segment }}</span>
+        <p class="product-name">{{ product_name }}</p>
+        <h1 class="headline">{{ headline }}</h1>
+        <p class="subheadline">{{ subheadline }}</p>
+        <div class="body-copy">{{ body_copy }}</div>
+        <a href="{{ original_url if original_url else '#' }}" class="cta-button" id="cta-btn" target="_blank">{{ cta_text }}</a>
+        {% if tracking_enabled %}
+        <div class="tracking-badge" id="tracking-status">TRACKING: ACTIVE</div>
+        {% endif %}
+    </section>
+    
+    <div class="trust-bar">
+        <div class="trust-item"><span class="trust-number">12만+</span><span class="trust-label">고객 신뢰</span></div>
+        <div class="trust-item"><span class="trust-number">4.9★</span><span class="trust-label">평균 평점</span></div>
+        <div class="trust-item"><span class="trust-number">24H</span><span class="trust-label">빠른 배송</span></div>
+        <div class="trust-item"><span class="trust-number">30일</span><span class="trust-label">환불 보장</span></div>
+    </div>
+    
+    <div class="landing-footer">
+        AI Copy: {{ generated_at }} · Product: {{ product_id }} · Seg: {{ segment }} · Model: gemma4:e2b
+    </div>
+
+    {% if tracking_enabled %}
+    <script>
+        const PRODUCT_ID = "{{ product_id }}";
+        const SEGMENT    = "{{ segment }}";
+        const VARIANT_ID = "{{ variant_id or '' }}";
+        const BASE_URL   = window.location.origin;
+
+        function trackEvent(eventType) {
+            const params = new URLSearchParams({ segment: SEGMENT });
+            if (VARIANT_ID) params.append("variant_id", VARIANT_ID);
+            const url = `${BASE_URL}/track/${eventType}/${PRODUCT_ID}?${params}`;
+            fetch(url).catch(() => {});
+        }
+
+        // 페이지 로드 시 View 추적 (서버에서도 기록되지만 JS에서도 보조)
+        // (서버측 rendering 시 이미 기록하므로 중복 방지를 위해 주석 처리)
+        // trackEvent('view');
+
+        // CTA 버튼 클릭 추적
+        document.getElementById("cta-btn").addEventListener("click", function(e) {
+            // e.preventDefault()를 제거하여 원래 제품 URL로의 리다이렉션을 허용
+            trackEvent("click");
+            
+            // 500ms 후에 전환 이벤트도 기록
+            setTimeout(() => {
+                trackEvent("convert");
+            }, 500);
+        });
+        // 실시간 동기화 업데이트 수신 및 화면 자동 갱신
+        const sse = new EventSource(`${BASE_URL}/stream/events`);
+        sse.onmessage = function(e) {
+            try {
+                const msg = JSON.parse(e.data);
+                
+                // 1. 파이프라인 마케팅 컨텐츠 생성 완료 시 자동 리로드
+                if (msg.type === 'pipeline_update' && msg.data.product_id === PRODUCT_ID && msg.data.status === 'completed') {
+                    console.log("[SSE] 마케팅 자동화 파이프라인 갱신 감지 - 페이지 자동 새로고침 진행");
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                }
+                
+                // 2. AI 동적 스케줄러 트리거 발동 시 자동 리로드
+                if (msg.type === 'dynamic_agent_trigger' && msg.data.product_id === PRODUCT_ID) {
+                    console.log("[SSE] AI 동적 스케줄러 마케팅 발행 감지 - 페이지 자동 새로고침 진행");
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                }
+            } catch(err) {
+                // 파싱 오류 침묵
+            }
+        };
+    </script>
+    {% endif %}
+</body>
+</html>
